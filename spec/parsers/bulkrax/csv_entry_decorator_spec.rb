@@ -171,4 +171,11 @@ RSpec.describe Bulkrax::CsvEntryDecorator do
       expect(items('https://example.org/row-1', '', 'not-imported-yet')).to eq(['https://example.org/row-1', '', 'not-imported-yet'])
     end
   end
+
+  it 'rejects a row with an invalid controlled value before creating its contributor' do
+    expect do
+      expect { build('0' => { 'contributor' => 'New Person', 'role' => 'not-a-role' }) }
+        .to raise_error(Enact::ControlledCompoundValues::InvalidValueError, /not-a-role/)
+    end.not_to change(Enact::Contributor, :count)
+  end
 end

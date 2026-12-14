@@ -32,6 +32,8 @@ module Bulkrax
 
     def build_metadata
       super
+      # First, so that a rejected row doesn't create contributors.
+      Enact::ControlledCompoundValues.validate!(parsed_metadata)
       resolve_linked_contributors!
       resolve_relationship_items!
       parsed_metadata
