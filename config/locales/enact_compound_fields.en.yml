@@ -40,3 +40,7 @@ en:
         # comparable pair rather than for dates. (The sub-property labels above stay
         # here — they name Enact's own fields.)
         end_before_start: "Each %{compound} entry must end on or after its start date"
+        invalid_date: "%{compound} has a value that isn't a date in: %{fields}. Use DD/MM/YYYY, MM/YYYY or YYYY, and put wording such as 'circa' in the Information field"
+      partial_date:
+        hint: DD/MM/YYYY, MM/YYYY or YYYY
+        open_calendar: "Choose %{field} from a calendar"

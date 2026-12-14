@@ -26,6 +26,11 @@ RSpec.describe Enact::ControlledCompoundValues do
     expect(problems('rights', 'statement' => 'In copyright')).to contain_exactly(/statement "In copyright" is not a recognised value/)
   end
 
+  it 'accepts full and partial dates, and rejects anything else' do
+    expect(problems('dates', { 'start_date' => '2024', 'end_date' => '09-2026' }, { 'start_date' => '03/04/2026', 'end_date' => '' })).to be_empty
+    expect(problems('dates', 'start_date' => 'circa 1920')).to contain_exactly(/\Adates start_date "circa 1920" is not a date .*date_information/)
+  end
+
   it 'names every bad value in one error' do
     metadata = { 'relationships_attributes' => { '0' => { 'type' => 'banana' }, '1' => { 'type' => 'source-of' } } }
 
