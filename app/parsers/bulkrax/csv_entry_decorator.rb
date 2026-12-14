@@ -27,10 +27,13 @@ module Bulkrax
     # URL nor an ISNI/ROR value). Shared by any compound's carrier parsing.
     ENTRY_DELIMITER = '|'
     PAIR_DELIMITER = ';'
+    RELATIONSHIPS_ATTRS_KEY = 'relationships_attributes'
+    RELATIONSHIP_MEMBER = 'item'
 
     def build_metadata
       super
       resolve_linked_contributors!
+      resolve_relationship_items!
       parsed_metadata
     end
 
@@ -56,6 +59,22 @@ module Bulkrax
     end
 
     private
+
+    # --- relationship targets --------------------------------------------------
+
+    # A relationship's `item` stores a work id or a URL, but a CSV author only knows the
+    # other row's source identifier. Anything that doesn't resolve is left as it stands: it
+    # may already be a work id, or name a row that hasn't been imported yet, which
+    # Enact::ImportedRelationships picks up once the import has finished.
+    def resolve_relationship_items!
+      entries = parsed_metadata[RELATIONSHIPS_ATTRS_KEY]
+      return unless entries.is_a?(Hash)
+
+      entries.each_value do |entry|
+        work_id = Enact::ImportedRelationships.work_id_for(entry[RELATIONSHIP_MEMBER], parser:)
+        entry[RELATIONSHIP_MEMBER] = work_id if work_id
+      end
+    end
 
     # --- contributor-specific caller -----------------------------------------
 
