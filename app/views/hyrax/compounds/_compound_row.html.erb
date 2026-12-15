@@ -1,5 +1,12 @@
-<%# OVERRIDE Hyrax v5.2.0 _compound_row to render `datepicker` members with partial_date_field,
-    as a browser date input blanks a partial date such as "2026-09". Only that branch differs. %>
+<%# OVERRIDE Hyrax v5.2.0 _compound_row. Only these things differ:
+    - `datepicker` members render with partial_date_field, as a browser date input blanks a
+      partial date such as "2026-09".
+    - A member's hint (`hyrax.compound_fields.<compound>.hints.<member>`) shows under its input,
+      so labels stay one line and inputs line up across a row. A screen-reader copy sits in the
+      label, so the hint is read with the field whatever kind of input it is.
+    - Members listed in Enact::CompoundFieldConditions (a relationship's "Other" wording) are
+      hidden until their sibling has the given value; enact/compound_conditions.js keeps that in
+      step as the sibling changes. %>
 <%# Single card for one compound-attribute row.
 
     Locals:
@@ -40,10 +47,16 @@
           <% input_id = "#{f.object_name}_#{compound_name}_attributes_#{index}_#{sub_property}" %>
           <% input_name = "#{f.object_name}[#{compound_name}_attributes][#{index}][#{sub_property}]" %>
           <% value = row_value.call(sub_property) %>
-          <div class="form-group col-md-<%= spec[:cols] || 6 %>">
+          <% member_hint = t("hyrax.compound_fields.#{compound_name}.hints.#{sub_property}", default: '') %>
+          <% shown_when = Enact::CompoundFieldConditions.shown_when(compound_name, sub_property) %>
+          <%= tag.div class: "form-group col-md-#{spec[:cols] || 6}",
+                      hidden: !Enact::CompoundFieldConditions.shown?(compound_name, sub_property, row_value),
+                      data: { enact_shown_when_field: shown_when&.dig(:field),
+                              enact_shown_when_value: shown_when&.dig(:value) } do %>
             <%= label_tag input_id, class: 'form-label small text-muted' do %>
               <%= compound_subproperty_label(compound_name, sub_property) %><%
                 if spec[:required] %><abbr title="<%= t('simple_form.required.text', default: 'required') %>" class="required text-danger">*</abbr><% end %>
+              <% if member_hint.present? %><span class="sr-only"> <%= member_hint %></span><% end %>
             <% end %>
             <% case spec[:type] %>
             <% when 'controlled' %>
@@ -78,7 +91,10 @@
                                  id: input_id,
                                  class: 'form-control form-control-sm' %>
             <% end %>
-          </div>
+            <% if member_hint.present? %>
+              <small class="form-text text-muted" aria-hidden="true"><%= member_hint %></small>
+            <% end %>
+          <% end %>
         <% end %>
       </div>
     <% end %>

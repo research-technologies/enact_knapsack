@@ -1,0 +1,15 @@
+// Compound rows on the work form (hyrax/compounds/_compound_row).
+
+.hyrax-compound-row .form-group {
+  // Hyrax's _forms.scss right-aligns `form .form-group > label` from 640px up, for the
+  // two-column main fields; inside a compound card the labels sit above their inputs.
+  > label {
+    text-align: left;
+  }
+
+  // Hints under an input (the partial-date format and the member hint can stack).
+  .form-text {
+    margin-top: 0.25rem;
+    margin-bottom: 0;
+  }
+}

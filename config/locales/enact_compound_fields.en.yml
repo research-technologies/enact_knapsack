@@ -10,6 +10,10 @@ en:
       rights:
         statement: Statement
         holder: Rights holder
+        section_hint: The copyright status, and any licence for others to reuse it.
+        hints:
+          statement: Whether it is in copyright, and on what terms.
+          license: Leave blank if you are not offering a licence.
       provenance:
         provenanceScheme: Scheme
         schemeURI: Scheme URL
@@ -22,14 +26,41 @@ en:
         role_label: Role
         name_identifier: ORCID
         affiliation: Affiliation
+        section_hint: Everyone who made this, and their part in it. Start typing a name to find a person or organisation already in ENACT, or add a new one.
+        hints:
+          role: Choose the closest role from the list.
+          role_other: Only if no role in the list fits.
       relationships:
         type_other: Other relationship type
         # How the free-text "Other" relationship reads from the linked work's
         # side; the label names that perspective so curators know which way round.
         type_other_inverse: Linked Work's Relationship Type
+        section_hint: Link this to other work in ENACT, or elsewhere by its web address.
+        hints:
+          item: Search by title, or paste a web address.
+          type: How this relates to the other work.
+          type_other: Only if nothing in the list fits.
+          type_other_inverse: 'The same link seen from the other work''s side. For example, if this "responds to" it, it "is responded to by" this.'
+          note: "Optional: why these works are connected."
       dates:
         start_date: Start date
         end_date: End date
+        section_hint: Key dates, such as when it was made or first shown.
+        hints:
+          start_date: For a single date, fill in this one only.
+          end_date: For a period, such as the run of an exhibition.
+          type: What the date marks.
+          information: 'Anything else about the date, such as "circa".'
+      funding_references:
+        section_hint: Any funding that supported this.
+        hints:
+          funder_identifier: Its ROR or Crossref Funder ID, if you know it.
+          award_number: The grant or award reference.
+          award_uri: A link to the award, if there is one.
+      geo_locations:
+        section_hint: Where this took place or is located.
+        hints:
+          place_name: Such as a venue, town or site.
       errors:
         # Raised by Hyrax::CompoundEntryValidationDecorator; deep-merges with
         # Hyrax's own keys under this same path.
