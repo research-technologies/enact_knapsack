@@ -1,6 +1,7 @@
 <%# Enact override: the "how do you want to choose the type?" chooser shown on the
     add/standalone paths. Each card submits its type_mode: "known" -> the work-type
-    picker, "guided" -> the file-driven subtype step. Mirrors the start path-cards. %>
+    picker, "guided" -> the file-driven subtype step. Mirrors the start path-cards, "Learn more"
+    links included. %>
 <%= render 'page_header' %>
 
 <div class="deposit-wizard deposit-wizard--item-start">
@@ -12,6 +13,7 @@
                class: 'deposit-wizard__item-start-form' do %>
     <div class="deposit-wizard__paths">
       <% Enact::DepositWizard::TYPE_MODES.each do |mode| %>
+        <div class="deposit-wizard__path">
         <%= button_tag type: 'submit', name: 'type_mode', value: mode, class: 'deposit-wizard__path-card' do %>
           <% icon = t("enact.deposit_wizard.item_start.modes.#{mode}.icon", default: nil) %>
           <% if icon.present? %>
@@ -20,6 +22,9 @@
           <span class="deposit-wizard__path-title"><%= t("enact.deposit_wizard.item_start.modes.#{mode}.title") %></span>
           <span class="deposit-wizard__path-desc"><%= t("enact.deposit_wizard.item_start.modes.#{mode}.desc") %></span>
         <% end %>
+        <%= render 'learn_more_link', anchor: t("enact.deposit_wizard.item_start.modes.#{mode}.help_anchor", default: ''),
+                                      topic: t("enact.deposit_wizard.item_start.modes.#{mode}.title") %>
+        </div>
       <% end %>
     </div>
 

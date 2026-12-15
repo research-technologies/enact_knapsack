@@ -15,6 +15,7 @@
  *= require enact/contributors
  *= require enact/deposit_wizard_guided
  *= require enact/deposit_wizard_paths
+ *= require enact/deposit_wizard_learn_more
  *= require enact/portfolio_tree
  *= require enact/research_profiles
  *= require_self

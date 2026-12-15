@@ -136,14 +136,19 @@ en:
             title: Create a new Portfolio
             desc: A portfolio is the top-level work of a project — start one, then add the child works that belong to it.
             icon: fa fa-cube
+            # The help page section its "Learn more" link opens (the id of an element on
+            # /help). Blank hides the link. The sections themselves: docs/help-page-deposit.html
+            help_anchor: deposit-new-portfolio
           add:
             title: Add to an existing portfolio or work
             desc: Deposit a new item into a practice research project you've already started.
             icon: fa fa-sitemap
+            help_anchor: deposit-add-to-existing
           standalone:
             title: Deposit a standalone work
             desc: Add a single artefact, event or piece of writing that isn't part of a portfolio or another work.
             icon: fa fa-file-o
+            help_anchor: deposit-standalone
   enact:
     deposit_wizard:
       item_start:
@@ -154,10 +159,17 @@ en:
             title: I know which type
             desc: Go straight to choosing the work type.
             icon: fa-check-circle
+            # As for the start page's paths.<path>.help_anchor.
+            help_anchor: deposit-type-known
           guided:
             title: Help me decide
             desc: Start with your file, and we'll present subtype options to help you pick the work type.
-            icon: fa-question-circle
+            icon: fa-lightbulb-o
+            help_anchor: deposit-type-guided
+      # The help icon on each path card on the first two pages: "Learn more" is its tooltip, and
+      # screen readers hear both lines.
+      learn_more: Learn more
+      learn_more_about: "about %{topic} (opens in a new tab)"
       guided_confirm:
         heading: What best describes this work?
         # The instruction tail. Preceded inline by "You uploaded a [BADGE] file."
