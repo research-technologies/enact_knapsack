@@ -6,6 +6,9 @@
     Hyrax renders this after shared/appearance_styles, which is the order the properties need. %>
 <%= render 'shared/enact_theme_vars' %>
 
+<%# Turbolinks must not run this again: it keeps the first page's nonce. %>
+<%= javascript_include_tag 'enact/csp_nonce', nonce: request.content_security_policy_nonce, data: { turbolinks_eval: false } if request.content_security_policy_nonce %>
+
 <%# The calendar button on work forms. Here because the stock and wizard forms share no Enact view. %>
 <%= javascript_include_tag 'enact/partial_date' if user_signed_in? %>
 <%= javascript_include_tag 'enact/compound_conditions' if user_signed_in? %>

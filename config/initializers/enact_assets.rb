@@ -15,5 +15,6 @@ if Rails.application.config.respond_to?(:assets)
     enact/enact_show.js
     enact/partial_date.js
     enact/compound_conditions.js
+    enact/csp_nonce.js
   ]
 end
