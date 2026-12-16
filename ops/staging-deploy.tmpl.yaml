@@ -136,7 +136,7 @@ extraEnvVars: &envVars
     value: redis://:$REDIS_PASSWORD@enact-knapsack-staging-redis-master:6379/0
   # report_only, enforce or off; see config/initializers/content_security_policy.rb
   - name: CONTENT_SECURITY_POLICY
-    value: report_only
+    value: enforce
   - name: RAILS_ENV
     value: production
   - name: RAILS_LOG_TO_STDOUT
