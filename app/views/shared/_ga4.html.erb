@@ -1,0 +1,18 @@
+<%# OVERRIDE Hyku v7.1.0 shared/_ga4 to let the snippet through the Content-Security-Policy.
+    Otherwise unchanged: uses multiple analytics configs, one app wide one and one tenant override %>
+<%= csp_hashed(google: true) do %>
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=<%= Hyrax::Analytics.config.analytics_id.presence || ENV.fetch('GOOGLE_ANALYTICS_ID')%>"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', '<%= Hyrax::Analytics.config.analytics_id %>');
+  <% if ENV.fetch('GOOGLE_ANALYTICS_ID', Hyrax::Analytics.config.analytics_id) != Hyrax::Analytics.config.analytics_id %>
+    gtag('config', '<%= ENV.fetch('GOOGLE_ANALYTICS_ID') %>');
+  <% end %>
+ window.analytics = gtag;
+</script>
+<meta name="analytics-provider" content="ga4">
+<% end %>

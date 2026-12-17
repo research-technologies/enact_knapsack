@@ -6,11 +6,14 @@
     and this screen shows the portfolio taking shape after each deposit. The card
     renders below the nav buttons: it auto-expands, so on a large portfolio it stays
     out of the way of the primary actions (LaRita, 2026-07-28). The only additions
-    to Hyku's view are the `portfolio_hierarchy` block. Re-sync if Hyku's done view
-    changes. %>
+    to Hyku's view are the `portfolio_hierarchy` block, the "add another item" button and
+    naming the deposited type in the heading and View button ("Artefact deposited",
+    "View artefact"). Re-sync if Hyku's done view changes. %>
 <% deposited = deposit_wizard.last_deposited %>
+<% type_class = deposited && deposited['work_type'].to_s.safe_constantize %>
+<% type_name = Hyrax::SelectTypePresenter.new(type_class).name if type_class %>
 <% provide :page_header do %>
-  <h1><span class="fa fa-check-circle" aria-hidden="true"></span> <%= t('hyku.deposit_wizard.done.heading') %></h1>
+  <h1><span class="fa fa-check-circle" aria-hidden="true"></span> <%= type_name ? t('enact.deposit_wizard.done.heading', type: type_name) : t('hyku.deposit_wizard.done.heading') %></h1>
 <% end %>
 
 <div class="deposit-wizard deposit-wizard--done">
@@ -20,7 +23,8 @@
     </p>
 
     <div class="deposit-wizard__nav">
-      <%= link_to t('hyku.deposit_wizard.done.view_work'), deposited['path'], class: 'btn btn-primary' if deposited['path'].present? %>
+      <% view_label = type_name ? t('enact.deposit_wizard.done.view', type: type_name.downcase) : t('hyku.deposit_wizard.done.view_work') %>
+      <%= link_to view_label, deposited['path'], class: 'btn btn-primary' if deposited['path'].present? %>
       <%# parent_id alone is enough: Hyku treats it as a directed handoff and
           re-enters at the parent step pre-filled, skipping the path chooser. %>
       <% continue_id = deposit_wizard.continue_in_portfolio_id(deposited) %>

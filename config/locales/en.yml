@@ -29,7 +29,14 @@ en:
     hints:
       defaults:
         rights_statement: Rights associated with the portfolio record (distinct from rights on individual portfolio items, which carry their own license claims).
-        item_subtype: A finer-grained type controlled by vocabulary for the chosen item type.
+        title: The title as it should be shown and cited.
+        context_statement: "A short statement about the research behind this: the questions it explores, how it was made, and what it contributes."
+        item_subtype: The closest description of what this is, such as Photograph or Exhibition.
+        place_of_publication: Where it was published, usually a town or city.
+        extent: How many things the collection holds, as a number.
+        extent_type: What the extent counts, such as items, photographs or pages.
+        collection_order: How the collection's contents are arranged, such as by date.
+        media_viewer: How files are shown on the page. Leave blank unless you need a particular viewer.
         relationship_position: Optional order number for sequenced relationships (lowest shown first).
         relationship_note: Optional free text describing why these works are related (the curatorial "why").
         contributor_role_other: Use only when the role is not in the list above; a curator may add it to the controlled vocabulary later.
@@ -117,10 +124,62 @@ en:
   # same-key definitions win.
   hyku:
     deposit_wizard:
+      # Only a portfolio can hold child works (each item type's valid_parent_concern?, issue
+      # #169), so "parent work" is a portfolio, and what is deposited into one is an item.
+      #
+      # Text on steps every path shares avoids both words, as the deposit may be either.
+      page_heading: Deposit to ENACT
+      page_subtitle: We'll take you through your deposit step by step.
+      admin_set:
+        hint_html: An administrative set decides which <strong>metadata fields</strong> you'll complete, the <strong>visibility options</strong> available to you, and the <strong>review workflow</strong> it follows after deposit. Most deposits use the default.
+      files:
+        subtext: Add any files you'd like to include. Files are optional.
+      details:
+        subtext: Fill in the details below. Required fields are marked.
+      file_meta:
+        inherit: Use the same visibility as the deposit. Untick to set this file's own visibility.
+      review:
+        subtext: Check everything looks right before you deposit.
+        destination: This will be deposited into the %{admin_set} administrative set.
+        work_type: Type
+        work_visibility: Visibility
+        visibility_inherited: Same as the deposit
+      done:
+        # The heading and View button name the type deposited (enact.deposit_wizard.done);
+        # these are the fallbacks.
+        heading: Deposit complete
+        no_recent: Your deposit is complete.
+        untitled: Your deposit
+        view_work: View deposit
+        deposit_another: Make another deposit
       select_parent:
-        heading: Add to a parent work
-        subtext: Search for the title of the portfolio, artefact, event, piece of literature, or collection this deposit should be added to.
+        heading: Add to a portfolio
+        subtext: Search for the title of the portfolio this item belongs to.
+      stepper:
+        item:
+          parent: Portfolio
+          detail: Details
+      extras:
+        sharing:
+          hint: Optionally give specific people or groups access.
+        redirects:
+          hint: "Optionally add a short, memorable web address for it (under %{base_url})."
+        parent:
+          heading: Add to a portfolio
+          hint: Optionally choose the portfolio this item belongs to.
+          label: Search portfolios
+          placeholder: Search by portfolio title…
+      known_type:
+        adding_to: Adding to
+        heading: What type of item is this?
+        subtext: Choose the type that best fits the item you are depositing.
+      errors:
+        no_parent: Please choose the portfolio to add this item to.
+        parent_not_allowed: Items can only be added to a portfolio. Please choose a different one.
+        no_work_type: Please choose an item type to continue.
+        deposit_failed: Your deposit couldn't be completed
       start:
+        subtext: We'll take you through your deposit step by step.
         # TEMPORARY OVERRIDE — when the submodule is updated from Hyku's
         # upstream-enact-overrides branch, REVERT these three values to bare
         # `fa-cube` / `fa-sitemap` / `fa-file-o`, or the rendered class becomes
@@ -134,53 +193,68 @@ en:
         paths:
           new:
             title: Create a new Portfolio
-            desc: A portfolio is the top-level work of a project — start one, then add the child works that belong to it.
+            desc: A portfolio is the top-level work of a project — start one, then add the items that belong to it.
             icon: fa fa-cube
+            # The help page section its "Learn more" link opens (the id of an element on
+            # /help). Blank hides the link. The sections themselves: docs/help-page-deposit.html
+            help_anchor: deposit-new-portfolio
           add:
-            title: Add to an existing portfolio or work
+            title: Add to an existing portfolio
             desc: Deposit a new item into a practice research project you've already started.
             icon: fa fa-sitemap
+            help_anchor: deposit-add-to-existing
           standalone:
-            title: Deposit a standalone work
-            desc: Add a single artefact, event or piece of writing that isn't part of a portfolio or another work.
+            title: Deposit a standalone item
+            desc: Add a single artefact, event or piece of writing that isn't part of a portfolio.
             icon: fa fa-file-o
+            help_anchor: deposit-standalone
   enact:
     deposit_wizard:
       item_start:
         heading: Add an item
-        subtext: Items are the building blocks of your portfolio — artefacts, events, literature, and collections. Do you know what kind of work this is?
+        subtext: Items are the building blocks of your portfolio — artefacts, events, literature, and collections. Do you know what kind of item this is?
         modes:
           known:
             title: I know which type
-            desc: Go straight to choosing the work type.
+            desc: Go straight to choosing the item type.
             icon: fa-check-circle
+            # As for the start page's paths.<path>.help_anchor.
+            help_anchor: deposit-type-known
           guided:
             title: Help me decide
-            desc: Start with your file, and we'll present subtype options to help you pick the work type.
-            icon: fa-question-circle
+            desc: Start with your file, and we'll present subtype options to help you pick the item type.
+            icon: fa-lightbulb-o
+            help_anchor: deposit-type-guided
+      # The help icon on each path card on the first two pages: "Learn more" is its tooltip, and
+      # screen readers hear both lines.
+      learn_more: Learn more
+      learn_more_about: "about %{topic} (opens in a new tab)"
       guided_confirm:
-        heading: What best describes this work?
+        heading: What best describes this item?
         # The instruction tail. Preceded inline by "You uploaded a [BADGE] file."
         # when a file is present (the badge is rendered by the view), or by
         # uploaded_none when there is no file.
-        subtext: Pick the option that fits — the tag shows which work type each one belongs to.
+        subtext: Pick the option that fits — the tag shows which item type each one belongs to.
         # Lead-in wrapping the file-type badge: "You uploaded a" [GIF] "file."
         uploaded_prefix: You uploaded a
         uploaded_suffix: file.
         # Shown in place of the file lead-in when nothing was uploaded.
-        uploaded_none: Choose the option that best describes this work.
+        uploaded_none: Choose the option that best describes this item.
         show_all: Not seeing the right fit? Show all types
       done:
         # Replaces Hyku's generic "Deposit another work" when the deposit belongs
         # to a portfolio, which the next deposit is carried into.
         add_another_item: Add another item to this portfolio
+        # %{type} is the deposited type's short name, as on the type cards: "Artefact deposited".
+        heading: "%{type} deposited"
+        view: "View %{type}"
       errors:
-        no_subtype: Please choose an option that describes your work.
+        no_subtype: Please choose an option that describes your item.
     portfolio_tree:
       # %{type} is the root work's type label (usually Portfolio, but the card is
       # type-agnostic: a child work can be nested under any container work type).
       heading: "%{type} hierarchy"
-      hint: The works it holds, and anything nested inside.
+      hint: The items it holds, and anything nested inside.
       summary: "%{new} new · %{existing} existing"
       status:
         new: New

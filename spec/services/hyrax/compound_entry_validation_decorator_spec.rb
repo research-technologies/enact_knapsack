@@ -50,8 +50,16 @@ RSpec.describe Hyrax::CompoundEntryValidationDecorator do
     expect(violations).to contain_exactly(hash_including(type: :missing_required_subproperties))
   end
 
-  it 'ignores unparseable dates rather than raising' do
-    expect(violations_for([{ 'start_date' => 'circa 1920', 'end_date' => 'later' }])).to be_empty
+  it 'rejects values that are not dates, naming the fields' do
+    expect(violations_for([{ 'start_date' => 'circa 1920', 'end_date' => '1921' }, { 'start_date' => '1920', 'end_date' => 'later' }]))
+      .to eq([{ type: :invalid_date, missing: %w[start_date end_date] }])
+  end
+
+  it 'compares partial dates only as far as both are known' do
+    expect(violations_for([{ 'start_date' => '2026-09-15', 'end_date' => '2026-09' },
+                           { 'start_date' => '2026-09', 'end_date' => '2026' }])).to be_empty
+    expect(violations_for([{ 'start_date' => '2026', 'end_date' => '2024' }])).to contain_exactly(hash_including(type: :end_before_start))
+    expect(violations_for([{ 'start_date' => '2026-09', 'end_date' => '2026-08-31' }])).to contain_exactly(hash_including(type: :end_before_start))
   end
 
   it 'leaves compounds without both date fields alone' do
@@ -61,10 +69,11 @@ RSpec.describe Hyrax::CompoundEntryValidationDecorator do
     expect(Hyrax::CompoundEntryValidation.new(other, [{ 'funder_name' => 'AHRC' }]).violations).to be_empty
   end
 
-  describe 'the error message' do
-    it 'has a translation' do
-      expect(I18n.t('hyrax.compound_fields.errors.end_before_start', compound: 'Dates', fields: ''))
-        .not_to match(/translation missing/)
+  describe 'the error messages' do
+    it 'have translations' do
+      %w[end_before_start invalid_date].each do |key|
+        expect(I18n.t("hyrax.compound_fields.errors.#{key}", compound: 'Dates', fields: '')).not_to match(/translation missing/i)
+      end
     end
   end
 end

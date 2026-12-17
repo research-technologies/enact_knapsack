@@ -1,0 +1,15 @@
+<%# A help icon in the top-right corner of a deposit wizard path card, opening the card's section
+    of the help page in a new tab so the deposit in progress stays put. Laid over the card by
+    deposit_wizard_learn_more.scss but a sibling of it in the page, as the card is a submit
+    button and can't hold a link.
+
+    Locals:
+      anchor - the section's id on the help page; blank renders nothing
+      topic  - the card's title, for screen readers %>
+<% if anchor.present? %>
+  <%= link_to hyrax.help_path(anchor:), class: 'deposit-wizard__learn-more', target: '_blank', rel: 'noopener',
+                                        title: t('enact.deposit_wizard.learn_more') do %>
+    <span class="fa fa-question-circle-o" aria-hidden="true"></span>
+    <span class="sr-only"><%= t('enact.deposit_wizard.learn_more') %> <%= t('enact.deposit_wizard.learn_more_about', topic:) %></span>
+  <% end %>
+<% end %>

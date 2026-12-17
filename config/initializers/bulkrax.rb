@@ -113,15 +113,27 @@ geo_location_mappings = {
 relationship_mappings = {
   'relationship_item' => { from: ['relationship_item'], object: 'relationships', nested_attributes: true, name: 'item' },
   'relationship_type' => { from: ['relationship_type'], object: 'relationships', nested_attributes: true, name: 'type' },
+  'relationship_type_other' => { from: ['relationship_type_other'], object: 'relationships', nested_attributes: true, name: 'type_other' },
+  'relationship_type_other_inverse' => { from: ['relationship_type_other_inverse'], object: 'relationships', nested_attributes: true, name: 'type_other_inverse' },
   'relationship_position' => { from: ['relationship_position'], object: 'relationships', nested_attributes: true, name: 'position' },
   'relationship_note' => { from: ['relationship_note'], object: 'relationships', nested_attributes: true, name: 'note' }
+}
+
+# rights - statement + license. Hyku maps both columns to flat fields of the same name.
+rights_mappings = {
+  'rights_statement' => { from: ['rights_statement'], object: 'rights', nested_attributes: true, name: 'statement', generated: true },
+  'license' => { from: ['license'], object: 'rights', nested_attributes: true, name: 'license' }
 }
 
 compound_mappings = [
   title_mappings, date_mappings, contributor_mappings, identifier_mappings,
   funding_reference_mappings, organisational_unit_mappings, license_mappings,
-  geo_location_mappings, relationship_mappings
+  geo_location_mappings, relationship_mappings, rights_mappings
 ].reduce(:merge)
+
+# Hyku splits these on punctuation (`:`, `;`, `|`), but they hold a single value in the
+# M3 profile, so "Title: a study" would be taken apart. Import the cell as it stands.
+single_valued_fields = %w[description date_created publisher extent]
 
 # Hyku's defaults ship their own sample-compound mappings for some of the same
 # CSV columns we map here. Rather than maintain a hand-written list of keys to
@@ -136,5 +148,8 @@ mappings.each_key do |parser|
   mappings[parser] = mappings[parser]
                      .except(*overlapping)
                      .merge(compound_mappings)
+  single_valued_fields.each do |field|
+    mappings[parser][field] = mappings[parser][field].merge(split: false) if mappings[parser].key?(field)
+  end
 end
 Hyku.default_bulkrax_field_mappings = mappings

@@ -41,6 +41,13 @@ module Bulkrax
         # end OVERRIDE #
       end
     end
+
+    # A `split:` mapping hands single-valued fields an Array. Upstream calls
+    # #to_s on it, storing "[]" for blank cells and '["a", "b"]' for split ones.
+    def single_metadata(content)
+      return super unless content.is_a?(Array)
+      content.map { |value| value.to_s.strip }.compact_blank.join('; ')
+    end
   end
 end
 # rubocop:enable Metrics/AbcSize, Metrics/CyclomaticComplexity, Metrics/MethodLength, Metrics/PerceivedComplexity
