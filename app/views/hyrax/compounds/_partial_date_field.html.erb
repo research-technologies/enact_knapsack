@@ -1,0 +1,24 @@
+<%# A date that may be just a year or month (see Enact::PartialDate): a text box, plus the
+    browser's date picker for an exact day. Behaviour is in enact/partial_date.js.
+
+    Locals: input_id, input_name, value, label %>
+<div class="input-group input-group-sm" data-enact-partial-date>
+  <%# Invisible, but laid over the text box because the browser opens its picker beside it. %>
+  <input type="date" tabindex="-1" aria-hidden="true" data-enact-partial-date-picker
+         style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; opacity: 0; pointer-events: none;">
+  <%= text_field_tag input_name, Enact::PartialDate.display(value),
+                     id: input_id,
+                     autocomplete: 'off',
+                     aria: { describedby: "#{input_id}_hint" },
+                     data: { enact_partial_date_text: true },
+                     class: 'form-control form-control-sm' %>
+  <div class="input-group-append">
+    <button type="button"
+            class="btn btn-outline-secondary"
+            aria-label="<%= t('hyrax.compound_fields.partial_date.open_calendar', field: label) %>"
+            data-enact-partial-date-open>
+      <span class="fa fa-calendar" aria-hidden="true"></span>
+    </button>
+  </div>
+</div>
+<small id="<%= input_id %>_hint" class="form-text text-muted"><%= t('hyrax.compound_fields.partial_date.hint') %></small>

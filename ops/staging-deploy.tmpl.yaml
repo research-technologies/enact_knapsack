@@ -1,6 +1,6 @@
 fullnameOverride: "enact-knapsack-staging"
 
-replicaCount: 2
+replicaCount: 1
 
 resources:
   limits:
@@ -81,6 +81,10 @@ ingress:
       secretName: enact-knapsack-staging-tls
 
 extraEnvVars: &envVars
+  - name: ACTIVE_RECORD_ENCRYPTION_PRIMARY_KEY
+    value: $ACTIVE_RECORD_ENCRYPTION_PRIMARY_KEY
+  - name: ACTIVE_RECORD_ENCRYPTION_KEY_DERIVATION_SALT
+    value: $ACTIVE_RECORD_ENCRYPTION_KEY_DERIVATION_SALT
   - name: BUNDLE_LOCAL__HYKU_KNAPSACK
     value: /app/samvera
   - name: BUNDLE_DISABLE_LOCAL_BRANCH_CHECK
@@ -98,7 +102,7 @@ extraEnvVars: &envVars
   - name: DB_PORT
     value: "5432"
   - name: DB_NAME
-    value: enact-knapsack-staging
+    value: enact_knapsack_staging
   - name: DB_USER
     value: enact-knapsack-staging
   - name: HYRAX_SKIP_WINGS
@@ -130,6 +134,9 @@ extraEnvVars: &envVars
     value: production
   - name: RAILS_CACHE_STORE_URL
     value: redis://:$REDIS_PASSWORD@enact-knapsack-staging-redis-master:6379/0
+  # report_only, enforce or off; see config/initializers/content_security_policy.rb
+  - name: CONTENT_SECURITY_POLICY
+    value: enforce
   - name: RAILS_ENV
     value: production
   - name: RAILS_LOG_TO_STDOUT
@@ -192,7 +199,7 @@ extraEnvVars: &envVars
   - name: REPOSITORY_S3_STORAGE
     value: "true"
   - name: REPOSITORY_S3_BUCKET
-    value: enact-repository-staging-822951369940
+    value: enact-staging-repository-staging-822951369940
   - name: REPOSITORY_S3_REGION
     value: eu-west-1
   - name: AWS_REGION
@@ -279,7 +286,7 @@ externalPostgresql:
   host: zalando-postgres-v17.postgres.svc.cluster.local
   username: enact-knapsack-staging
   password: $DB_PASSWORD
-  database: enact-knapsack-staging
+  database: enact_knapsack_staging
   port: 5432
 
 externalSolrHost: solr.solr.svc.cluster.local
@@ -324,12 +331,8 @@ nginx:
   image:
     # Built from the `hyku-nginx` Dockerfile stage, which bakes public/assets
     # and public/pdf.js in from the `hyku-web` stage of this exact commit - no
-    # shared volume or deploy-time copy step needed for those. Still based on
-    # ghcr.io/notch8/scripts/bitnamilegacy-nginx (see Dockerfile) since the
-    # server block below relies on that image's bots.d/{ddos,blockbots}.conf
-    # includes.
-    registry: ghcr.io
-    repository: "$REPO_LOWER/nginx"
+    # shared volume or deploy-time copy step needed for those.
+    repository: "ghcr.io/$REPO_LOWER/nginx"
     tag: "$TAG"
   extraVolumes:
     - name: uploads
@@ -376,7 +379,7 @@ nginx:
     # round-trip. Keyed by tenant Host + session cookie + file-set id, so a
     # cached decision can never be served to a different tenant, a different
     # session, or a different file set.
-    proxy_cache_path /opt/bitnami/nginx/tmp/iiif_auth_cache levels=1:2 keys_zone=iiif_auth_cache:1m max_size=10m inactive=2m use_temp_path=off;
+    proxy_cache_path /var/cache/nginx/iiif_auth_cache levels=1:2 keys_zone=iiif_auth_cache:1m max_size=10m inactive=2m use_temp_path=off;
 
     # Extracts the file-set id the same way Enact::IiifController#file_set_id_for
     # does (must stay in sync with that regex). Falls back to the full request
@@ -388,7 +391,7 @@ nginx:
         default                        ${DOLLAR}request_uri;
     }
 
-    error_log  /opt/bitnami/nginx/logs/error.log warn;
+    error_log  /var/log/nginx/error.log warn;
     #tcp_nopush     on;
 
     # Cloudflare ips see for refresh
@@ -419,7 +422,6 @@ nginx:
 
     real_ip_header X-Forwarded-For;
     real_ip_recursive on;
-    include /opt/bitnami/nginx/conf/conf.d/*.conf;
     server {
         listen 8080;
         server_name _;
@@ -429,7 +431,7 @@ nginx:
         client_body_in_file_only clean;
         client_body_buffer_size 32K;
         client_max_body_size 0;
-        access_log /opt/bitnami/nginx/logs/access.log loki;
+        access_log /var/log/nginx/access.log loki;
         # if=${DOLLAR}loggable;
 
         sendfile on;
@@ -441,9 +443,6 @@ nginx:
         gzip_vary on;
         gzip_proxied any;
         gzip_types text/plain text/css text/xml application/json application/javascript application/xml+rss image/svg+xml;
-
-        include /opt/bitnami/nginx/conf/bots.d/ddos.conf;
-        include /opt/bitnami/nginx/conf/bots.d/blockbots.conf;
 
         location ~ (\.php|\.aspx|\.asp) {
         	return 404;
@@ -528,13 +527,13 @@ nginx:
             auth_request     /auth;
             auth_request_set ${DOLLAR}auth_status ${DOLLAR}upstream_status;
             # Use a variable here, so that nginx refreshes this value per request, otherwise ips get cached
-            set ${DOLLAR}image_internal     https://iiif-staging.enacthyku.com;
+            set ${DOLLAR}image_internal     https://iiif-stg.enacthyku.com;
 
             # CloudFront routes by SNI + Host; both must match the distribution's
             # configured alias, not the tenant's own hostname.
             proxy_ssl_server_name  on;
-            proxy_ssl_name         iiif-staging.enacthyku.com;
-            proxy_set_header       Host             iiif-staging.enacthyku.com;
+            proxy_ssl_name         iiif-stg.enacthyku.com;
+            proxy_set_header       Host             iiif-stg.enacthyku.com;
             proxy_set_header       X-Real-IP        ${DOLLAR}remote_addr;
             proxy_set_header       X-Forwarded-For  ${DOLLAR}proxy_add_x_forwarded_for;
             proxy_set_header       X-Forwarded-Host ${DOLLAR}host;

@@ -1,0 +1,32 @@
+// Each path card shares a wrapper with its help link (start and item_start views), so the
+// wrapper is the grid item and the card fills it. The link sits over the card's top-right
+// corner; it can't be inside the card, which is a submit button.
+.deposit-wizard {
+  &__path {
+    position: relative;
+    display: flex;
+
+    .deposit-wizard__path-card {
+      flex: 1;
+      width: 100%;
+    }
+  }
+
+  &__learn-more {
+    position: absolute;
+    top: 0.5rem;
+    right: 0.6rem;
+    z-index: 1;
+    padding: 0.15rem 0.25rem;
+    border-radius: 50%;
+    font-size: 1.3rem;
+    line-height: 1;
+    color: var(--dw-ink-subtle);
+
+    &:hover,
+    &:focus {
+      color: var(--dw-accent);
+      text-decoration: none;
+    }
+  }
+}

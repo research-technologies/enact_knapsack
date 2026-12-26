@@ -25,9 +25,12 @@ module HykuKnapsack
       I18n.backend.reload!
     end
 
-    # Serve the knapsack's public/ dir; Rails only serves hyrax-webapp/public.
+    # Serve the knapsack's public/ dir; Rails only serves hyrax-webapp/public. Outside the
+    # Content-Security-Policy, as hyrax-webapp/public is, because the IIIF viewer pages in it have
+    # inline scripts that can't carry a nonce.
     initializer 'hyku_knapsack.static_assets' do |app|
-      app.middleware.use ::ActionDispatch::Static, HykuKnapsack::Engine.root.join('public').to_s
+      app.middleware.insert_before ::ActionDispatch::ContentSecurityPolicy::Middleware,
+                                   ::ActionDispatch::Static, HykuKnapsack::Engine.root.join('public').to_s
     end
 
     # Flipflop only loads the host app's config/features.rb; register the knapsack's too.
@@ -45,6 +48,15 @@ module HykuKnapsack
           app.config.paths["db/migrate"] << expanded_path
         end
       end
+    end
+
+    # Tenants created at runtime (Hyku's account UI) load schema.rb and then record
+    # which migrations it covers, using ActiveRecord::Migrator.migrations_paths.
+    # Rails only sets that from the app's full db/migrate list inside rake tasks, so
+    # at runtime the knapsack's and engines' migration folders are missed, and the
+    # next db:migrate tries to re-create their tables.
+    config.after_initialize do
+      ActiveRecord::Migrator.migrations_paths = Rails.application.paths["db/migrate"].to_a
     end
 
     config.before_initialize do

@@ -19,7 +19,8 @@ module Qa
       # Overidding to handle to return an array of paths
       def subauthorities_path(knapsack_authorities_path: HykuKnapsack::AUTHORITIES_PATH)
         # knapsack_authorities_path should be first to allow for overriding in case of duplicate names
-        authorities_paths = [knapsack_authorities_path, config[:local_path]]
+        # local_path is relative to the Rails app, not to wherever the process was started
+        authorities_paths = [knapsack_authorities_path, File.expand_path(config[:local_path], Rails.root)]
 
         authorities_paths.map do |path|
           path if File.directory?(path)

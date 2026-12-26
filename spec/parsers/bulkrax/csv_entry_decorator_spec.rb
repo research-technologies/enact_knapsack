@@ -143,4 +143,39 @@ RSpec.describe Bulkrax::CsvEntryDecorator do
     member = described_class.linked_record_member(source: :contributors, compound: 'contributors')
     expect(member).to include('type' => 'linked_record', 'authority' => 'contributors', 'creatable' => true)
   end
+
+  describe 'relationship items' do
+    let(:parser) { double('parser', work_identifier: 'bulkrax_identifier', work_identifier_search_field: 'bulkrax_identifier_tesim') }
+
+    before do
+      allow(Bulkrax.object_factory).to receive(:search_by_property).and_return(nil)
+      allow(Bulkrax.object_factory).to receive(:search_by_property)
+        .with(hash_including(value: 'row-1', name_field: 'bulkrax_identifier')).and_return(double('work', id: 'work-id-1'))
+    end
+
+    def items(*references)
+      entry = host_class.new({})
+      importer_parser = parser
+      entry.define_singleton_method(:parser) { importer_parser }
+      entry.parsed_metadata['relationships_attributes'] =
+        references.each_with_index.to_h { |item, i| [i.to_s, { 'item' => item, 'type' => 'references' }] }
+      entry.build_metadata
+      entry.parsed_metadata['relationships_attributes'].values.pluck('item')
+    end
+
+    it 'replaces a source identifier with the id of the work imported under it' do
+      expect(items('row-1', ' row-1 ')).to eq(%w[work-id-1 work-id-1])
+    end
+
+    it 'leaves URLs, blanks and unmatched references alone' do
+      expect(items('https://example.org/row-1', '', 'not-imported-yet')).to eq(['https://example.org/row-1', '', 'not-imported-yet'])
+    end
+  end
+
+  it 'rejects a row with an invalid controlled value before creating its contributor' do
+    expect do
+      expect { build('0' => { 'contributor' => 'New Person', 'role' => 'not-a-role' }) }
+        .to raise_error(Enact::ControlledCompoundValues::InvalidValueError, /not-a-role/)
+    end.not_to change(Enact::Contributor, :count)
+  end
 end
