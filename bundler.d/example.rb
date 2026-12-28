@@ -6,6 +6,6 @@
 # or `ensure_gem` to make sure a gem is there w/o worrying about if it is an
 # override or not
 
-# OVERRIDE Bulkrax v9.5.1 Gemfile bulkrax version constraint: pins ahead to
-#   v9.5.2. Remove once hyrax-webapp vendors a Hyku release at or past v7.2.2.
-override_gem "bulkrax", "~> 9.5.2"
+# OVERRIDE Bulkrax 9.5.1 Gemfile version constraint: requires 9.5.3 or a later 9.5 patch.
+#   Remove once hyrax-webapp's Gemfile.lock has Bulkrax 9.5.3 or later.
+override_gem "bulkrax", "~> 9.5.3"
